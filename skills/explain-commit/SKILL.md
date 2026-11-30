@@ -107,6 +107,35 @@ permalink URLs when available or clearly labeled local excerpts exported with th
 report. Do not link to HEAD's line numbers as if they showed a historical revision.
 Escape repository text before inserting it into HTML, attributes, or JavaScript.
 
+## Run publish-spec's checks when installed
+
+[publish-spec](https://github.com/rock3r/publish-spec) by Sebastiano Poggi (Apache
+License 2.0) ships a layout and prose linter and a calibrated prose judge. Use them
+where they are installed; do not copy them. Find `scripts/lint-spec.mjs` and
+`scripts/judge-prose.mjs` next to publish-spec's `SKILL.md`, among the installed
+skills or wherever the user's instructions say extra skills live. If publish-spec
+or Node is missing, skip this section and say so in the handoff.
+
+1. Run `node <publish-spec>/scripts/lint-spec.mjs <report.html> --screenshots <temp dir>`
+   and look at the screenshots. Fix every failure. Fix the warnings that apply to
+   any page: title length, paragraph and sentence length, SVG labels, grids that do
+   not collapse on narrow screens, overflow. Ignore the warnings about publish-spec's
+   own house style, which a walkthrough does not use: its `:root` tokens such as
+   `--paper` or `--ink-soft`, `prefers-color-scheme: dark` token overrides, and
+   `data-spec-version` with a changelog.
+2. Run the prose judge only when a backend works without asking for anything. If the
+   user's instructions name a wrapper for the judge, use it and its readiness check.
+   Otherwise run `node <publish-spec>/scripts/judge-prose.mjs <report.html> --out <temp file>`
+   only when its key or endpoint is already configured in the environment. Never
+   prompt for a secret, unlock a password manager, or wait on one. With no backend,
+   or when the run fails on credentials or the backend, skip the judge, say why in
+   the handoff, and finish the walkthrough anyway.
+3. Rewrite every paragraph the judge fails, clipped label-style lines such as
+   "Result: …" included, into plain sentences that keep every fact, symbol, and
+   caveat. Abstentions are not failures: leave those paragraphs alone. Rerun the
+   lint and the judge on the rewritten page, at most twice more, until both pass
+   or only ignored warnings remain; report anything still open.
+
 ## Check and hand off
 
 - Recheck diagram edges, branches, state ownership, and counts against the code.
@@ -116,7 +145,8 @@ Escape repository text before inserting it into HTML, attributes, or JavaScript.
   and working interactions. Inspect rendered output, not just source markup. If
   browser inspection is unavailable, report that limitation without claiming it passed.
 - Finish with the local report link, a brief explanation of what it covers, and any
-  material uncertainty. Open the report in the app's preview when available and useful.
+  material uncertainty. Say which publish-spec checks ran, what they changed, and
+  which were skipped and why. Open the report in the app's preview when available and useful.
   State which tests were actually run only if relevant; do not imply code was changed.
 
 Example requests:

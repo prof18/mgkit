@@ -253,6 +253,7 @@ SOFTWARE.
 - Material: `skills/publish-spec/references/house-style.md` at commit cddbc2d91d7a77f8cdbeef715b62d7e610f04eb0
 - Used in: `skills/plan/references/writing.md` and the generation-leftover and diff-elision checks in `skills/plan/scripts/assemble-plan.sh`
 - Changes: condensed to the prose, code-labelling and rewrite rules that help an implementing agent follow a plan
+- Also: `skills/explain-commit/SKILL.md` runs an installed publish-spec's `lint-spec.mjs` and `judge-prose.mjs`; none of their code is copied into mgkit
 - License: Apache License 2.0, Copyright 2026 Sebastiano Poggi
 
 ```
