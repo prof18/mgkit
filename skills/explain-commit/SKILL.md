@@ -130,9 +130,11 @@ or Node is missing, skip this section and say so in the handoff.
    prompt for a secret, unlock a password manager, or wait on one. With no backend,
    or when the run fails on credentials or the backend, skip the judge, say why in
    the handoff, and finish the walkthrough anyway.
-3. Rewrite every paragraph the judge fails, clipped label-style lines such as
+3. The checks exist to fix the page, not to produce a report. Rewrite every
+   paragraph the judge fails, on any backend, clipped label-style lines such as
    "Result: …" included, into plain sentences that keep every fact, symbol, and
-   caveat. Abstentions are not failures: leave those paragraphs alone. Rerun the
+   caveat. Also rewrite abstained paragraphs that read as clipped fragments. Leave
+   quoted commit subjects, code, and identifiers as they are. Rerun the
    lint and the judge on the rewritten page, at most twice more, until both pass
    or only ignored warnings remain; report anything still open.
 

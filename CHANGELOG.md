@@ -6,7 +6,7 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ### Added
 
-- `explain-commit` runs publish-spec's checks on the walkthrough when publish-spec is installed: `lint-spec.mjs` (failures and the general warnings fixed, the spec-only house-style warnings ignored) and, only when a judge backend works without prompting, `judge-prose.mjs`, rewriting every paragraph it fails. Missing pieces are skipped and reported; publish-spec's scripts are called where they are installed, never copied.
+- `explain-commit` runs publish-spec's checks on the walkthrough when publish-spec is installed: `lint-spec.mjs` (failures and the general warnings fixed, the spec-only house-style warnings ignored) and, only when a judge backend works without prompting, `judge-prose.mjs`, rewriting every paragraph it fails on any backend, plus abstained paragraphs that read as clipped fragments. Missing pieces are skipped and reported; publish-spec's scripts are called where they are installed, never copied.
 
 ## [0.0.15] - 2026-11-22
 
