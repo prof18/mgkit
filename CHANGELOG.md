@@ -4,6 +4,10 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+### Changed
+
+- `review-and-fix` panel dispositions in Difftray now read on their own: each starts with the finding's title (`P3 [<title>]: fixed — …`), and a revised one names the objection it answers and its seat. The fix changes the diff, so Difftray often shows a disposition without the finding beside it.
+
 ## [0.0.15] - 2026-11-22
 
 ### Added
