@@ -84,6 +84,8 @@ A worker's USER TASK is an escalation too. Never perform or certify it.
 3. Ask the question in this session, and notify the human on the channel the instructions name.
 4. When the human answers, send it to the worker as `answer <id>: <the answer>` with that same id. The worker then starts that loop's round count again and sends a fresh request.
 
+An escalation pauses only the escalated item. While it waits, keep answering other workers, running checkpoints, merging, freeing slots and starting tickets whose blockers are clear; stop only when every remaining piece of work waits on the human, and then say so and list what each item waits on.
+
 ## 8. Merge
 
 Merge only when the instructions grant merge authority, after approval. Wait for the worker's `done <id>: <head>` message in both modes, and take the final head from it. Merge only the code that was reviewed, and only when every check the instructions require has passed for that head and has its evidence on the PR or in the worker's report. Without merge authority, report "ready to merge" or "ready to land" to the user.

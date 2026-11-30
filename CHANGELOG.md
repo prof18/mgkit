@@ -4,6 +4,10 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+### Changed
+
+- `orchestrate` keeps going while an escalation waits on the human: the escalation pauses only its own item, and the orchestrator goes on answering other workers, running checkpoints, merging and starting unblocked tickets. It stops only when every remaining item waits on the human, and then lists what each one waits on.
+
 ## [0.0.16] - 2026-11-30
 
 ### Changed
