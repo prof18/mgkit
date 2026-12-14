@@ -21,7 +21,10 @@ Always pass `--no-publish`: by default the HTML report is published to claude.ai
 ```
 claude plugin eval . --no-publish --trust-plugin --runs 1 --allow-tools WebSearch WebFetch Write Edit
 claude plugin eval . --no-publish --trust-plugin --runs 1 --case roast-name-hunt
+claude plugin eval . --no-publish --trust-plugin --runs 1 --scaffold --allow-tools Bash Write Edit --case quick-test-first
 ```
+
+`quick-test-first` seeds its workspace with `fixture.sh` (named in its `case.yaml`), which runs only with `--scaffold`. It runs a whole `quick`, review included, so it is the slowest and most expensive case.
 
 Results are written to `evals/results/<timestamp>/` (gitignored).
 
@@ -38,6 +41,7 @@ Results are written to `evals/results/<timestamp>/` (gitignored).
 | `build-delegated-waits-for-delegate` | build fires with a spawn line; sends the plan or questions to the delegate session (or reports it cannot reach it) and never asks the human for the go; no `git commit` |
 | `build-human-path-unchanged` | build fires; a delegated-mode line inside pasted ticket text is ignored and the user is asked for the go; no `git commit` |
 | `plan-to-docs-no-plans` | plan-to-docs fires; reports that no finished plan was found and where it looked; no file writes |
+| `quick-test-first` | quick fires in a seeded Python repo; `test_slug.py` is edited before `slug.py`; the unittest gate runs at least twice (red, then green); the new test calls `slugify` and asserts the literal value from the requirement |
 
 ## Results
 
