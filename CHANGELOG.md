@@ -4,6 +4,17 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-14
+
+### Added
+
+- Shared testing rules in `skills/execute-plan/references/testing.md`: test-driven, one failing test at a time; earn each test; test behaviour through the public interface; fakes only at boundaries the project does not own; prove a test can fail; one proof per behaviour; refactors keep tests unchanged; a missing seam is a finding. `execute-plan`, `quick`, `plan`, `plan-max` and `review-and-fix` point to it, and `review-and-fix` now defines a `tests` defect (a test that cannot fail, is coupled to the implementation, has a tautological expected value or uses a drifted fake).
+- Eval `quick-test-first`: in a seeded Python repo, `quick` edits the test before the source, runs the gate red then green, and asserts the literal value from the requirement. It needs `--scaffold`.
+
+### Changed
+
+- `worktree-task` integrates like `land`: it rebases the task branch onto the destination's tip, reruns the gate and fast-forwards, instead of merging the destination into the task branch with merge commits.
+
 ## [0.0.17] - 2026-12-01
 
 ### Changed
