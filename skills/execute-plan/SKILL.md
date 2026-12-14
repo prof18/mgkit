@@ -19,7 +19,7 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 1. Read the plan's own instructions first: the whole file in single-run mode; `INDEX.html` and `00-conventions.html` in full in loop mode. Where the plan is stricter than these rules, the plan wins.
 2. Read the repository's instruction files (AGENTS.md, CLAUDE.md, contributing docs).
 3. Code samples in HTML plans are escaped. Decode `&lt;`, `&gt;` and `&amp;` when transcribing.
-4. Test first for every behaviour change: write the test, run it and watch it fail, implement, run it and watch it pass.
+4. Test first for every behaviour change: write one failing test, run it and watch it fail, implement, run it and watch it pass. Read `references/testing.md` (relative to this skill's directory) before writing or changing a test, and follow it.
 5. Run the plan's gate command before every commit. Never commit on a red gate. Never weaken, skip or delete tests to get green.
 6. Review before committing: read `../review-and-fix/SKILL.md` (relative to this skill's directory; if that path cannot be resolved, find `skills/review-and-fix/SKILL.md` in the mgkit installation) and follow it on the staged change as a single pass. Do this before every commit, including intermediate commits. The repeating review runs once, on the whole change, in the final review (section 5).
 7. Stage explicit paths only. Never run `git add -A`, `git add .` or `git commit -a`. Never stage anything under `plan/` or wherever the plan lives. Run `git status --short` before every commit.

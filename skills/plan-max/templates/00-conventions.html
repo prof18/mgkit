@@ -6,7 +6,7 @@
 <h2>1. Working protocol</h2>
 <ol>
 <li><strong>One task at a time</strong>, in <code>TODO.md</code> order.</li>
-<li><strong>Test first.</strong> For every behaviour change, write the test, run it and watch it fail, implement, run it and watch it pass.</li>
+<li><strong>Test first.</strong> For every behaviour change, write one failing test, run it and watch it fail, implement, run it and watch it pass. Follow the testing rules in the <code>execute-plan</code> skill's <code>references/testing.md</code>: test behaviour through the public interface, fake only what the project does not own, and add a test only when it catches a bug the existing tests miss.</li>
 <li><strong>Gate.</strong> Before every commit run: <code>{{gate commands}}</code>. Never commit on a red gate. Never weaken, skip or delete tests to get green.</li>
 <li><strong>Review before commit.</strong> Run the <code>review-and-fix</code> skill on the staged change before every commit.</li>
 <li><strong>Commit at meaningful boundaries.</strong> Related tasks can share a commit; do not require a commit per task. Prefer one implementation commit for a small, cohesive feature. Split when independently understandable boundaries improve reviewability, readability, rollback safety, or separate distinct concerns. Grouping: {{task groups and reason for each split}}. Message format: {{repository convention, or "&lt;area&gt;: &lt;imperative summary&gt;"}}.</li>

@@ -70,6 +70,8 @@ Every finding carries three grades. Reviewers propose them; the main agent sets 
 
 **Category:** correctness, concurrency, performance, security, accessibility, build/release, tests, spec (the change against its ticket).
 
+For `tests`, judge new and changed tests against `../execute-plan/references/testing.md` (relative to this skill's directory). A test defect is one of these: it cannot fail (it passes with the behaviour broken, or its expected value repeats the code or the fake), it is coupled to the implementation (mocks code the project owns, asserts call shape where an outcome exists), it repeats a proof another test already gives, or it is scaffolding left behind (placeholder, spike or milestone test, tests of dead code). A test that cannot fail is medium; the others are low unless they hide a real gap.
+
 **Verdict** (main agent only): `CONFIRMED` (traced and real), `PLAUSIBLE` (likely but not fully proven), `REJECTED` (false, stale, or already handled).
 
 ## Gate
