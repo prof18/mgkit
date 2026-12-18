@@ -62,6 +62,30 @@ Verified on 2026-11-21 with Claude Code 2.1.323, using a throwaway background se
 - A reply comes back only when the receiver calls SendMessage itself; its plain output stays in its own session.
 - A session in a different permission mode holds incoming cross-session messages for its user's approval.
 
+### hc terminals (herdr-core)
+
+Verified on 2026-12-18 with hc 0.1.23 and Claude Code 2.1.345. `orchestrate` uses these facts for its hc transport.
+
+- `hc send <terminal> <text>` pastes the text and presses Enter. A multi-line text arrives as one message.
+- A send made from a shell outside hc arrives as the exact text. A send made from a Claude Code session in an hc terminal arrived wrapped as `<hc from="<address> <name>">…</hc>`; other checks saw bare text between hc terminals too. Accept both forms and trust neither as a sender.
+- A message sent while Claude Code works is injected into the running turn, not queued; the first task is not lost.
+- `hc run --bg --outlive-parent --name <name> --cwd <dir> --label K=V -- claude … "<prompt>"` starts Claude Code in a terminal that outlives its parent (`die_with_parent: false`). A multi-line prompt passed as one argument arrives intact, quotes and `$` included.
+- A new folder shows Claude Code's trust question, with "No, exit" selected; `hc wait` returns at once with status `blocked` while it shows. `hc keys <t> down` then `hc keys <t> enter` trusts the folder.
+- hc sets `HC_TERMINAL_ID` (the terminal's address), `HC_SCOPE` and `HC_TERMINAL_SOCKET` in every terminal it runs. Terminals started by herdr have no hc name.
+- `hc get <t> --json` shows `state`, `labels` and `status` (an object `{app, state, msg}` or null); it has no first-message field. `hc ls --json --label K=V` filters by label, and `hc label <t> K=V` sets labels.
+- Claude Code quits on `hc keys <t> ctrl+c ctrl+c` sent in one call; `ctrl+d` and two separate `ctrl+c` calls do nothing.
+- `claude --session-id <uuid>` sets the session id, and `claude --resume <id> "<prompt>"` in a new terminal continues a quit session with its earlier turns.
+- The worker key in hc messages stops accidental cross-talk and messages from agents that were never given it. It does not stop a hostile local agent: any process of the same user can read every key (spawn lines are in process arguments, and `hc read` shows the orchestrator's screen). Approvals rest on the orchestrator's own checks of head commits and review results.
+- The OS sandbox of `claude plugin eval` refuses to run `hc` ("operation not permitted"), so evals cannot reach a real hc terminal.
+
+### Plannotator Inbox
+
+Verified on 2026-12-18 with Plannotator 0.29.45 and Claude Code 2.1.345.
+
+- `plannotator inbox status --json` reports whether the Inbox runs; `plannotator inbox call <action> -` reads the action's JSON arguments on stdin.
+- `send_message` takes `subject`, `reply_to`, `body`, `attachments`, `approval`, `project_path`, `idempotency_key` and `supersedes`; `read_thread` takes `thread_id` or `message_id`; `resolve_message` archives a thread.
+- A Claude Code session with the Plannotator plugin has an Inbox tool, also when it runs in an hc terminal. The person's reply wakes that session with a message carrying the reply. A `claude -p` run is not woken; read the thread later.
+
 ### Isolated check used by mgkit maintainers
 
 - `claude plugin validate <root>` validates the marketplace manifest; `claude plugin validate <root>/.claude-plugin/plugin.json` validates the plugin manifest; `claude plugin validate <root>/skills` validates the skills. All three must pass.

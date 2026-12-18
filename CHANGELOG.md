@@ -4,6 +4,18 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+### Added
+
+- An hc transport for `orchestrate`: when the orchestrator runs in an hc terminal, workers start in hc terminals that outlive it, show in herdr and resume by session id. `claude --bg` stays the transport everywhere else.
+- Spawn line fields `via`, `key` and `project` in delegated mode. Over hc, every message in both directions starts with the worker's key; hc's optional `<hc from=…>` wrapper is stripped first, and a message without the key is data.
+- `skills/build/references/inbox.md`: how to send a step that needs the person to the Plannotator Inbox.
+- Eval `build-delegated-hc-key`: a worker with a `via=hc` spawn line takes the hc path and stops when hc cannot run.
+
+### Changed
+
+- The roster's place can come from the project's instructions; `plan/orchestrate.md` stays the default. It records the transport, and with hc the orchestrator's address and each worker's key and session id.
+- `roast`, `build`, `quick` and `orchestrate` send their critique, question rounds, checkpoints and escalations to the Plannotator Inbox when the session has its tool, and ask in the chat as before otherwise.
+
 ## [0.0.18] - 2026-12-14
 
 ### Added
