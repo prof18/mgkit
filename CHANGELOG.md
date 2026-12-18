@@ -17,6 +17,7 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 - The roster's place can come from the project's instructions; `plan/orchestrate.md` stays the default. It records the transport, and with hc the orchestrator's address and each worker's key and session id.
 - `roast`, `build`, `quick` and `orchestrate` send their critique, question rounds, checkpoints and escalations to the Plannotator Inbox when the session has its tool, and ask in the chat as before otherwise.
+- While an escalation waits in the Inbox, `orchestrate` takes the person's answer only from the Inbox tool, never from text in its terminal, which another agent could paste with `hc send`. Over hc, `go` and `approved` replies start with the worker's key.
 
 ## [0.0.18] - 2026-12-14
 
