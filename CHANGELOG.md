@@ -4,6 +4,8 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+## [0.0.19] - 2026-12-18
+
 ### Added
 
 - An hc transport for `orchestrate`: when the orchestrator runs in an hc terminal, workers start in hc terminals that outlive it, show in herdr and resume by session id. `claude --bg` stays the transport everywhere else.
