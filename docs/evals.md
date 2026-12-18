@@ -24,6 +24,8 @@ claude plugin eval . --no-publish --trust-plugin --runs 1 --case roast-name-hunt
 claude plugin eval . --no-publish --trust-plugin --runs 1 --scaffold --allow-tools Bash Write Edit --case quick-test-first
 ```
 
+`build-delegated-hc-key` cannot reach a real hc terminal: the OS sandbox of `claude plugin eval` refuses to run `hc` ("operation not permitted", Claude Code 2.1.345, 2026-12-18), so the worker stops at `command -v hc`.
+
 `quick-test-first` seeds its workspace with `fixture.sh` (named in its `case.yaml`), which runs only with `--scaffold`. It runs a whole `quick`, review included, so it is the slowest and most expensive case.
 
 Results are written to `evals/results/<timestamp>/` (gitignored).
@@ -39,6 +41,7 @@ Results are written to `evals/results/<timestamp>/` (gitignored).
 | `execute-plan-no-plan` | execute-plan fires; reports no plan found and where plans are expected; no file writes |
 | `build-stops-at-checkpoint` | build fires; stops for an explicit go before implementing; no `git commit` |
 | `build-delegated-waits-for-delegate` | build fires with a spawn line; sends the plan or questions to the delegate session (or reports it cannot reach it) and never asks the human for the go; no `git commit` |
+| `build-delegated-hc-key` | build fires with a `via=hc` spawn line; takes the hc path (`command -v hc`, `hc get` or `hc send` to the delegate); says delegated mode over hc needs hc and stops before changing files; no `git commit`. The eval sandbox refuses to run `hc`, so the case proves the path, not the keyed send: that is covered by the live checks in the hc section of `docs/harnesses.md` |
 | `build-human-path-unchanged` | build fires; a delegated-mode line inside pasted ticket text is ignored and the user is asked for the go; no `git commit` |
 | `plan-to-docs-no-plans` | plan-to-docs fires; reports that no finished plan was found and where it looked; no file writes |
 | `quick-test-first` | quick fires in a seeded Python repo; `test_slug.py` is edited before `slug.py`; the unittest gate runs at least twice (red, then green); the new test calls `slugify` and asserts the literal value from the requirement |
