@@ -18,7 +18,7 @@ Read the project's instructions. They must name:
 - in PR mode, that workers may push their own branches and open PRs (PR mode needs it);
 - the docs to answer questions from, and the checks required before merging;
 - the merge authority and the merge method;
-- the ticket status or label that means "waiting for the human", and the channel for notifying the human.
+- the ticket status or label that means "waiting for the human", and the channel for notifying the human. With a Plannotator Inbox tool and no channel named, the Inbox is the channel.
 
 If the mode or the docs are missing, or PR mode comes without the push grant, ask the user once.
 
@@ -84,7 +84,7 @@ A worker's USER TASK is an escalation too. Never perform or certify it.
 
 1. Record the escalation in the roster as pending. Then, before anything else, send the worker `escalated <id>` (over hc, as `references/workers.md` says when the worker cannot receive it) with the id of the request being escalated (the worker's `H` request, or the question round or checkpoint request you escalate), because it pauses the worker's deadline. Then record that it was sent, or, over hc, that it is undelivered. Before forwarding an answer in step 4, send any undelivered `escalated <id>` first.
 2. Mark the ticket with the "waiting for the human" status or label from setup, following `../land/references/tickets.md`.
-3. Ask the question in this session, and notify the human on the channel the instructions name.
+3. Ask the question in this session, and notify the human on the channel the instructions name. If you have a Plannotator Inbox tool, send this through `../build/references/inbox.md` (relative to this skill's directory) instead of asking in this session, and never ask it again in the chat: the escalated question, with the worker, ticket and request id in the body, as one `:::question` block when it has choices, otherwise as plain text in the body. Use the `idempotency_key` `orchestrate-<ticket>-<request id>`, and record the returned message id with the escalation in the roster, so a reply after a restart matches its worker and request.
 4. When the human answers, send it to the worker as `answer <id>: <the answer>` with that same id. The worker then starts that loop's round count again and sends a fresh request.
 
 An escalation pauses only the escalated item. While it waits, keep answering other workers, running checkpoints, merging, freeing slots and starting tickets whose blockers are clear; stop only when every remaining piece of work waits on the human, and then say so and list what each item waits on.
