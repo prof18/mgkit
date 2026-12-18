@@ -4,6 +4,19 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+## [0.0.20] - 2026-12-18
+
+### Changed
+
+- Build's checkpoint A in the Inbox has one answer control, the Go / Change something question; the file approval is gone.
+- Inbox questions carry a `Recommended:` line only when there is a recommendation, never on a question that asks the person to judge the agent's own work. A question without fixed choices, such as an open roast question, goes in the body as plain text.
+- `build` resumes at execution after a Go picked in an Inbox reply, as after a "go" in the chat.
+- `project_path` for the Inbox is the primary checkout, also from a worktree, so every thread of a repository stays together.
+
+### Fixed
+
+- `orchestrate` says the chat answer is unprotected over hc also when an Inbox send fails and the escalation falls back to the chat.
+
 ## [0.0.19] - 2026-12-18
 
 ### Added
