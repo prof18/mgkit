@@ -10,15 +10,15 @@ Use this file when a skill points here for a step that needs the person. Action 
 
 ## Sending
 
-- Send with the tool's `send_message` action. Set `project_path` to the repository root (`git rev-parse --show-toplevel`), or to the working folder outside a repository.
+- Send with the tool's `send_message` action. Set `project_path` to the root of the primary checkout, also from a worktree, so every thread of a repository stays together: the parent folder of the path `git rev-parse --path-format=absolute --git-common-dir` prints. If that path does not end in `/.git` (a submodule or a bare repository), use `git rev-parse --show-toplevel`. Outside a repository, use the working folder.
 - Keep one thread per piece of work. The first message starts it with a `subject` that names the work; every later message sets `reply_to` to the id of the person's last reply, or of your first message before any reply.
 - Give every send an `idempotency_key` made of the skill name, the work's slug, the step and the round, for example `build-hello-cmd-checkpoint-a-2`. A key sent again with a different body is refused.
 - Show pictures in the body as `![alt](path)`. Attach files the person should open in `attachments`.
 
 ## Questions
 
-- Put each decision in its own `:::question` block: the question, then one `- [ ] <choice>` line per option in their natural order, then a line `Recommended: <choice>` with the reason in the question text. Never write "(recommended)" in a choice.
-- Ask for a file approval only where the calling skill says so: name the file in `approval`. Approve counts as the go; Send Feedback does not.
+- Put each decision in its own `:::question` block: the question, then one `- [ ] <choice>` line per option in their natural order, then a line `Recommended: <choice>` with the reason in the question text when you have a recommendation. A question that asks the person to judge your own work (build's checkpoints A and B, quick's checkpoint, roast's "Are we aligned?") has none. Never write "(recommended)" in a choice.
+- A question with no fixed choices, such as an open roast question, goes in the body as plain text, not in a `:::question` block.
 - When your work changes an open question, send the new version with `supersedes` naming the old one.
 
 ## After sending

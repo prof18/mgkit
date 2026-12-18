@@ -17,7 +17,7 @@ Pressure-test an idea until you and the user share one clear picture of what wil
 If you have a Plannotator Inbox tool, read `../build/references/inbox.md` (relative to this skill's directory) and send the critique, every round and the alignment question there.
 
 - The critique and the name hunt table go in the message body.
-- Each ❓ question becomes one `:::question` block whose choices are the question's options; its ➡️ recommendation becomes the `Recommended:` line, with the reason in the question text.
+- Each ❓ question with fixed options becomes one `:::question` block whose choices are those options; its ➡️ recommendation becomes the `Recommended:` line, with the reason in the question text. A ❓ question without fixed options goes in the body as plain text.
 - The alignment step is one question, "Are we aligned?", with the choices Yes and Change something.
 
 ## 2. Phase 1: critique
