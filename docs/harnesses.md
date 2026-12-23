@@ -78,6 +78,15 @@ Verified on 2026-12-18 with hc 0.1.23 and Claude Code 2.1.345. `orchestrate` use
 - The worker key in hc messages stops accidental cross-talk and messages from agents that were never given it. It does not stop a hostile local agent: any process of the same user can read every key (spawn lines are in process arguments, and `hc read` shows the orchestrator's screen). Approvals rest on the orchestrator's own checks of head commits and review results.
 - The OS sandbox of `claude plugin eval` refuses to run `hc` ("operation not permitted"), so evals cannot reach a real hc terminal.
 
+### Worker launch options
+
+Verified on 2026-12-23 with Claude Code 2.1.352 and hc 0.1.23. `orchestrate` passes these through as launch additions when a project's instructions name them.
+
+- `claude --strict-mcp-config --mcp-config '{"mcpServers":{}}'` starts a session without the MCP servers of the user's, the project's and the plugins' configuration. `claude -p "<prompt>" --model haiku --strict-mcp-config --mcp-config '{"mcpServers":{}}'` listed one MCP server (plannotator), where the same call without the two flags listed the account's connectors and five plugin servers.
+- `--mcp-config` takes several values. A prompt placed right after it is read as a config file and the call fails, so another flag must stand between `--mcp-config` and the prompt.
+- `hc run -- env NAME=value <program>` sets the variable for the program: `hc run --bg --name <name> -- env MGKIT_CHECK=ok sh -c 'printenv MGKIT_CHECK; sleep 20'` showed `ok` in `hc read <name>`.
+- Restarting a worker in the same folder with the same terminal name works after `hc kill` and `hc rm`: hc names must be unique only among live terminals, and a trusted folder shows no trust question again.
+
 ### Plannotator Inbox
 
 Verified on 2026-12-18 with Plannotator 0.29.45 and Claude Code 2.1.345.
@@ -257,3 +266,4 @@ Pi 1.2.0 in text mode turns an API error (rate limit, quota, bad key, unknown mo
 - [ ] Codex: confirm `/goal` exists in 0.144.6 and accepts a `$skill` mention in its condition.
 - [ ] OpenCode: in a logged-in session, confirm the model loads a plugin-registered skill via the `skill` tool.
 - [ ] Pi: in a logged-in session, confirm `/skill:<name>` runs a skill from a package installed with `pi install`. (Automated attempt on 2026-09-17 reached the model provider but failed with HTTP 429 usage limit.)
+- [ ] Claude Code: on the session transport, confirm that `claude rm <id>` frees the session name, so that a new `claude --bg --name <same name>` starts. Until then `orchestrate` starts a fresh session after the go only over hc.
