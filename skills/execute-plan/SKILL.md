@@ -29,7 +29,7 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 11. Never perform or self-certify a USER TASK. In delegated mode, send a USER TASK to the delegate as `../build/references/delegated.md` says; nobody but the human performs it.
 12. Prefer one implementation commit for a small, cohesive feature. Split only at meaningful, independently understandable boundaries that improve reviewability, readability, rollback safety, or separate distinct concerns. Larger work should use small, coherent commits where those boundaries provide value. Multiple steps or tasks alone do not justify multiple commits. Follow explicit commit groupings in the plan; otherwise state the grouping before implementation.
 13. Follow the repository's commit message convention; without one, use `<area>: <imperative summary>`.
-14. Record the base commit before the first change: `git rev-parse HEAD`. In loop mode, write it as `Base: <hash>` right under the title of `TODO.md` the first time you start, and reuse an existing `Base:` line when resuming.
+14. Record the base commit before the first change: `git rev-parse HEAD`. In loop mode, write it as `Base: <hash>` right under the title of `TODO.md` the first time you start, and reuse an existing `Base:` line when resuming. In single-run mode, name the base in every stop report; when resuming a plan that already has commits, the base is the parent of its first commit, never the current `HEAD`. A base that `build` or `quick` already recorded for this work wins.
 
 ## 3. Single-run mode (one HTML file)
 
@@ -65,6 +65,7 @@ Run once, when the plan is finished: every step done in single-run mode, every t
 3. In loop mode, add a `## Log` line in `TODO.md`: `<date> final review: <passes> passes, <fixed> fixed, stopped because <reason>`. When resuming a finished plan, a log line like that means the final review already ran; do not run it again unless the user asks.
 4. A caller such as `build` uses this final review as its own; it does not run another one.
 5. In delegated mode, `../build/references/delegated.md` (section "Checkpoints") says which review runs here in place of items 1 and 2.
+6. A change the user asks for after the final review is not reviewed yet. Commit it on a green gate, then run review-and-fix as a single pass on `<last reviewed head>..HEAD` before you report again. In delegated mode the delegate reviews it.
 
 ## 6. Harness notes
 

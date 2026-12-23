@@ -9,13 +9,13 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 - `orchestrate` starts a ticket with `quick` when it passes quick's fit check, and runs a `quick` worker beside others when its ticket names files that overlap no approved plan.
 - `orchestrate` takes an optional capacity command, environment assignments, extra agent arguments and a worker model from the project's instructions and uses them on every worker start and resume.
 - Over hc, `orchestrate` starts a fresh session for the build after it approved the plan; the worker resumes from its mirror. Instructions can turn this off.
-- The checkpoint B request carries a `proof:` line, and `orchestrate` approves only with one. It always checks a `proof: not visible` line against the diff and asks for proof when the diff changes something a user can see. Where the instructions require proof before approval, `proof: after merge` does not pass.
+- The checkpoint B request carries a `proof:` line, and `orchestrate` approves only with one. It always checks a `proof: not visible` line against the diff and asks for proof when the diff changes something a user can see. A visible change in a project without a proof tool passes and is recorded as proof owed. Where the instructions require proof before approval, `proof: after merge` does not pass.
 - Delegated mode knows a commit gate and a longer push gate: the push gate runs once before the first checkpoint B request, and again only after a rebase that touched the change's files or when the delegate asks.
 - `docs/harnesses.md` records how to start a Claude Code worker without configured MCP servers, and that `hc run -- env NAME=value` reaches the program.
 
 ### Changed
 
-- `execute-plan` no longer runs review-and-fix before every commit. The gate stays before every commit, and the final review still covers the whole change.
+- `execute-plan` no longer runs review-and-fix before every commit. The gate stays before every commit, and the final review still covers the whole change, also when a single-file plan is resumed in a later session. A change the user asks for after it gets a single review pass of its own.
 - In delegated mode the delegate's review at checkpoint B is the code review: a worker runs no review for `quick` and for a single-file plan, and one single pass for a plan folder.
 - At checkpoint B, `orchestrate` opens a new round only for a confirmed finding of medium severity or worse; low findings are fixed when a round is open anyway and recorded as follow-ups otherwise. After a findings round it reviews only the diff since the last reviewed head.
 - The spawn line in the readme lists `via`, `key` and `project`.

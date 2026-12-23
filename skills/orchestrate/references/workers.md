@@ -43,7 +43,7 @@ The terminal name is `<project>-<ticket>-worker` lowercased, every character oth
 `../SKILL.md` section 5 uses this for a `build` worker whose plan passed checkpoint A.
 
 1. Stop the worker: `hc keys <address> ctrl+c ctrl+c`, then `hc kill <address>` and `hc rm <address>`.
-2. Write a new prompt file: the worker's spawn line, unchanged, then the request `build <plan path>`.
+2. Write a new prompt file: the worker's spawn line with `delegate=` set to this terminal's current address and nothing else changed, then the request `build <plan path>`.
 3. Make a new session id and run the start command with it, with the same terminal name, worktree, labels and launch additions. Keep the worker's key. The folder is already trusted, so no trust question shows.
 4. In the roster, record the new address and session id, and keep the old session id as the planning session, so a person can resume the planning conversation with it.
 
