@@ -31,7 +31,7 @@ Pin every pass to fixed commits, so the reviewed diff and the posted `commit_id`
    ```
 
 3. **Resolve** both refs at once with `git rev-parse "refs/mgkit/$run_id/head" "refs/mgkit/$run_id/base"` and keep the two commit ids. If the head id differs from the expected head, stop and report.
-4. **Diff.** The review target is `git diff <base id>...<head id>`. Use the same diff for the inline-line check, and set `commit_id` to the head id.
+4. **Diff.** The review target is `git diff <base id>...<head id>`. Use the same diff for the inline-line check, and set `commit_id` to the head id. When the caller passes a base commit for a delta review, the review target is `git diff <that commit>..<head id>` instead, and a finding outside that diff is out of scope. If `git merge-base --is-ancestor <that commit> <head id>` fails, use the full diff and say so in the report.
 5. **Clean up** at the end of the run: delete only this run's two refs with `git update-ref -d`.
 
 **Fixing needs the PR's branch.** Before Workflow step 5 changes any file, the current worktree must be on the PR's head branch (`git branch --show-current` prints `headRefName`, and `headRepository` is the repository the branch pushes to) with `HEAD` at the expected head. If not, fix nothing: give every accepted finding the disposition `accepted`, post the review, and report the mismatch.
