@@ -20,6 +20,8 @@ Read the project's instructions. They must name:
 - the merge authority and the merge method;
 - the ticket status or label that means "waiting for the human", and the channel for notifying the human. With a Plannotator Inbox tool and no channel named, the Inbox is the channel.
 
+The instructions can also name any of these; each has a default when they do not: the number of workers at once (3); a capacity command (none); environment assignments, extra agent arguments and a model for workers (none); a commit gate and a longer push gate (one gate); whether proof is required before approval (no); where low findings are recorded (section 6); and that workers keep their session after the go (section 5).
+
 If the mode or the docs are missing, or PR mode comes without the push grant, ask the user once.
 
 Choose the transport once, and never mix transports among the workers. When the roster (section 2) exists and lists a worker that is not merged or removed, keep the transport it records; a roster without one uses the session transport. If that transport is hc and `printenv HC_TERMINAL_ID` prints nothing, change nothing and tell the user to resume this session inside an hc terminal. Otherwise choose:
@@ -29,7 +31,7 @@ Choose the transport once, and never mix transports among the workers. When the 
 
 ## 2. Roster
 
-Keep the roster in the file the project's instructions name, and in `plan/orchestrate.md` in this checkout when they name none; never stage it. It records the transport and, with hc, this terminal's address; and it has one block per worker: the hc address or session name, the session id, the key (hc only), ticket, worktree path, branch, mode, current checkpoint, the pending request with its id and the time it arrived, its deadline (from the request's `deadline:` line), the reviewed head commit, and the exact text of every reply you send, keyed by request id. Write the reply into the roster before you send it. Update it on every event.
+Keep the roster in the file the project's instructions name, and in `plan/orchestrate.md` in this checkout when they name none; never stage it. It records the transport and, with hc, this terminal's address; and it has one block per worker: the hc address or session name, the session id, the id of its planning session after a restart (section 5), the key (hc only), ticket, worktree path, branch, mode, current checkpoint, the pending request with its id and the time it arrived, its deadline (from the request's `deadline:` line), the reviewed head commit, and the exact text of every reply you send, keyed by request id. Write the reply into the roster before you send it. Update it on every event.
 
 - When the harness lets this session schedule a wake-up, keep one scheduled before the earliest open deadline.
 - Each time this session wakes, answer or escalate (section 7) every request before its deadline, including one held for a file overlap.
@@ -44,9 +46,11 @@ Keep the roster in the file the project's instructions name, and in `plan/orches
 Read `references/workers.md` and follow it to start one worker per ticket in its own worktree.
 
 - The spawn prompt's first line is the spawn line from `../build/references/delegated.md`, filled with this session's address (its name, or with hc its `HC_TERMINAL_ID`), `via` with the transport, with hc a fresh key per worker and the project, the mode, the push and squash grants the instructions allow, the base branch and the ticket. Grant `push=yes` in every PR-mode spawn line, and never grant push in local mode.
-- After that line comes the request: `build` for the ticket, or `quick` when the instructions say so.
+- After that line comes the request. Choose the skill for each ticket: `quick` when the ticket passes every condition of the fit check in `../quick/SKILL.md` section 1, read against the ticket text and the code it names; `build` otherwise, and whenever you are unsure. If the instructions fix the skill for a ticket or for all tickets, use that.
 - Run at most 3 workers at once unless the instructions give another number.
-- File overlap for `build` workers is checked at checkpoint A, because a plan exists only after the worker writes it. A `quick` worker has no plan to check, so start one only when no other worker is running, and start no other worker until it is merged.
+- **Capacity command.** When the instructions name one, run it before every spawn. Its first output line is a whole number: how many more workers can start now. Start at most that many, and never more than the worker limit allows. If it prints 0, prints anything else or exits non-zero, start none, record its output in the roster and run it again the next time this session wakes; keep a wake-up scheduled when the harness allows one, and when it does not, tell the user that tickets wait for capacity. A worker that already runs needs no capacity check when you resume it or restart it (section 5).
+- **Launch additions.** When the instructions name environment assignments, extra agent arguments or a worker model, add them to every start and resume command as `references/workers.md` shows. Use them exactly as the instructions write them, and never add one of your own.
+- File overlap for `build` workers is checked at checkpoint A, because a plan exists only after the worker writes it. A `quick` worker has no plan to check. Start one beside other workers only when its ticket names the files or modules it changes and none of them is in an approved plan that is not merged yet, or among the recorded files of another `quick` worker that is not merged yet; record those files in the roster as that worker's files. Otherwise start it only when no other worker is running, and start no other worker until it is merged.
 
 ## 4. Answering questions
 
@@ -60,9 +64,17 @@ Read the plan and approve it only when every item holds:
 - it contradicts none of the named docs;
 - it adds nothing outside the ticket;
 - plan-review ran and came back clean;
-- its files do not overlap the files of another worker's approved plan that is not merged yet.
+- its files do not overlap the files of another worker's approved plan that is not merged yet, nor the recorded files of a `quick` worker that is not merged yet.
 
 Then reply with exactly `go <request id>` and nothing else (over hc, after the worker's key and one space, as `references/workers.md` says), using the id of the worker's latest request. Mirror the decision: comment `[mgkit] go <request id>` on the ticket when it is a hosted issue. The direct message stays the only signal.
+
+**Fresh session for the build.** On the hc transport, a `build` worker executes its plan in a new session, so the planning conversation does not fill the context of the build. When every item above holds, do this in place of sending the `go`:
+
+1. Write `go <request id>` into the roster as the reply to that request, and mirror the decision as above.
+2. Restart the worker as "Fresh session after the go" in `references/workers.md` says: same worktree, terminal name, key and spawn line, a new session id, and the request `build <plan path>` with the plan path from the worker's request.
+3. The new session reads its mirror and sends the checkpoint A request again with the same id. Answer that resend with the recorded `go <request id>`, as section 2 says for a resend. Never send the `go` before the resend arrives. If no resend arrived when you wake before that request's deadline (section 2), send the recorded `go` as "Stop and resume" in `references/workers.md` says.
+
+Send the `go` to the running session instead when the instructions say workers keep their session, when the worker reported a failed mirror call, and on the session transport.
 
 If only the overlap fails, wait to reply until that other worker is merged. Otherwise send the failing items as change requests with `reply <request id>:`. After three rounds the worker sends a `needs human` request; treat it as an escalation.
 

@@ -4,7 +4,7 @@ How the orchestrator starts, talks to, stops and resumes workers, over hc or ove
 
 ## The hc transport
 
-Verified with hc 0.1.23 and Claude Code 2.1.345 on 2026-12-18.
+Verified with hc 0.1.23 and Claude Code 2.1.345 on 2026-12-18; the `env` prefix with hc 0.1.23 on 2026-12-23.
 
 ### Start a worker
 
@@ -17,9 +17,12 @@ Verified with hc 0.1.23 and Claude Code 2.1.345 on 2026-12-18.
 hc run --bg --outlive-parent --name "<terminal name>" \
   --cwd "<worktree path>" --label mgkit.role=worker \
   --label "mgkit.project=<project>" \
-  -- claude --permission-mode <this session's mode> \
+  -- env <environment assignments> claude --permission-mode <this session's mode> \
+  --model <worker model> <extra agent arguments> \
   --session-id <session id> "$(cat "<prompt file>")"
 ```
+
+`env <environment assignments>` (each one `NAME=value`), `--model <worker model>` and `<extra agent arguments>` are the launch additions from the project's instructions (`../SKILL.md` section 3). Leave out each one the instructions do not name; with no assignment, leave out the word `env` too. Keep them at the places the command shows: an argument that takes several values swallows a prompt placed right after it, so `--session-id` or `--resume` must stay between the additions and the prompt.
 
 The terminal name is `<project>-<ticket>-worker` lowercased, every character other than a-z, 0-9, - and _ replaced by -. hc names must be unique among live terminals, so when the name is longer than 32 characters, shorten the `<project>` part, never the ticket or `-worker`. When the ticket part with its separator and `-worker` leaves no room for the project (a link or a path), use the first 8 characters of `printf '%s' '<ticket>' | shasum` as the ticket part. Record the `address` it prints, the session id and the key in the roster.
 
@@ -33,7 +36,18 @@ The terminal name is `<project>-<ticket>-worker` lowercased, every character oth
 ### Stop and resume
 
 - Stop: `hc keys <address> ctrl+c ctrl+c`, then `hc kill <address>` and `hc rm <address>`.
-- Resume: if `hc get <address> --json` shows the worker live, send the reply again; do not start a second process. Otherwise `hc rm <address>`, then the start command with `--resume <session id>` in place of `--session-id <session id>` and the pending reply file as the task, and record the new address in the roster.
+- Resume: if `hc get <address> --json` shows the worker live, send the reply again; do not start a second process. Otherwise `hc rm <address>`, then the start command, launch additions included, with `--resume <session id>` in place of `--session-id <session id>` and the pending reply file as the task, and record the new address in the roster.
+
+### Fresh session after the go
+
+`../SKILL.md` section 5 uses this for a `build` worker whose plan passed checkpoint A.
+
+1. Stop the worker: `hc keys <address> ctrl+c ctrl+c`, then `hc kill <address>` and `hc rm <address>`.
+2. Write a new prompt file: the worker's spawn line, unchanged, then the request `build <plan path>`.
+3. Make a new session id and run the start command with it, with the same terminal name, worktree, labels and launch additions. Keep the worker's key. The folder is already trusted, so no trust question shows.
+4. In the roster, record the new address and session id, and keep the old session id as the planning session, so a person can resume the planning conversation with it.
+
+This is not used on the session transport: reusing a session name there is not verified.
 
 ### Keyed messages
 
@@ -74,8 +88,9 @@ Use background sessions for ticket workers. Subagents are not supported as worke
 
 ```
 cd <worktree path>
-claude --bg --name <project>-<ticket>-worker --permission-mode <this session's mode> \
-  "$(cat <prompt file>)"
+env <environment assignments> claude --bg --name <project>-<ticket>-worker \
+  --model <worker model> <extra agent arguments> \
+  --permission-mode <this session's mode> "$(cat <prompt file>)"
 ```
 
 `claude --bg` prints the session id; record it in the roster.
@@ -95,7 +110,7 @@ An idle worker cannot wake itself unless its harness lets it schedule a wake-up.
 ### Stop and resume
 
 - `claude stop <id>` stops a session and keeps its conversation. `claude rm <id>` removes it.
-- `claude --bg --resume <session id>` continues a stopped session in the background, and `claude respawn <id>` restarts one.
+- `claude --bg --resume <session id>` continues a stopped session in the background, and `claude respawn <id>` restarts one. Put the same launch additions on a resume: the `env` prefix before `claude`, the model and the extra arguments before `--resume`.
 - A worker that lost its session resumes from its mirror entries, as `../../build/references/delegated.md` says.
 
 ## Other harnesses
