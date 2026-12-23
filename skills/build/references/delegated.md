@@ -73,11 +73,26 @@ With `via=hc`, hc carries no sender you can trust, so every message in both dire
 - Checkpoint B request:
   - a status line, `status: complete` or `status: incomplete` (then list every blocked step and open USER TASK);
   - the commit range and the head commit hash;
-  - the gate result and the review summary;
+  - the gate result and the review summary; where the project names two gates (see "Gates"), one result per gate, each with the commit it ran on;
+  - one proof line, in exactly one of three forms: `proof: <proof id>` when you sent visual proof of the change with the project's proof tool (the id is the one the tool printed); `proof: not visible: <reason>` when the change shows nothing a user can see, or the project has no proof tool (the delegate checks this form against the diff, and asks for proof when the diff changes something a user can see); `proof: after merge` when the project's instructions say proof is sent after the merge. A request without this line is incomplete, and the delegate answers it with a `reply` that asks for it. In a later request repeat the line, and send new proof first when a fix changed what a user sees;
   - in PR mode, the PR URL; in local mode, the worktree path and branch.
 - In PR mode at checkpoint B, push the branch first, then open the PR (see "Git rights"), then send the request.
-- Between the checkpoint B request and the approval, the delegate can send findings. In PR mode its message names a review id and the `P<n>` ids to fix: run `review-and-fix` (`../../review-and-fix/SKILL.md`) in fix-posted mode on the PR with that review id, limited to those findings. In local mode, run it in fix-posted mode on the findings listed in the message. Then send a new checkpoint B request with the next id, the new head commit hash and the outcome of each finding: fixed (with its commit) or rejected (with its evidence).
-- Delegated mode does not say who reviews the code at checkpoint B. The delegate decides that.
+- Between the checkpoint B request and the approval, the delegate can send findings. In PR mode its message names a review id and the `P<n>` ids to fix: run `review-and-fix` (`../../review-and-fix/SKILL.md`) in fix-posted mode on the PR with that review id, limited to those findings. In local mode, run it in fix-posted mode on the findings listed in the message. Then send a new checkpoint B request with the next id, the new head commit hash and the outcome of each finding: fixed (with its commit) or rejected (with its evidence). A `reply` can also write findings out in full, in both modes: fix those in fix-posted mode as the findings listed in the message, and in PR mode push the branch before the new request. When a `reply` asks for the proof line or a push gate result, supply it in the new request; when it lists nothing to fix, change no code.
+- The delegate reviews the code at checkpoint B, so your own review shrinks. This rule replaces the final review of `execute-plan` (its section 5) and the review stage of `quick`:
+  - `quick`, and a single-file plan: run no review of your own. The review summary in the request is the line `review: left to the delegate`.
+  - A plan folder: read `../../review-and-fix/SKILL.md` and follow it once, as a single pass, on the whole change from the base commit to `HEAD`. Then write the `## Log` line that `execute-plan` section 5 asks for, and put that pass's summary in the request.
+  - If the project's instructions ask for the full final review in delegated mode, run it as the calling skill says instead.
+  - Never run a review before a commit.
+
+## Gates
+
+- The gate is the command the project's instructions name. Run it before every commit, as the calling skill says.
+- Some projects name two gates: a commit gate and a longer push gate. Then:
+  - run the commit gate before every commit;
+  - run the push gate once, on the head you report, before the first checkpoint B request;
+  - in a findings round, run the commit gate and the tests the fix needs, and do not run the push gate;
+  - run the push gate again when a `reply` from the delegate asks for it, and after a `rebase <id> onto <base>` that brought a change to a file your change touches. To find out, compare `git diff --name-only <merge-base before the rebase> <base>` with `git diff --name-only <base>...HEAD` (in PR mode, read `<base>` as `origin/<base>`). If no file is in both lists, do not run it: report the earlier push gate result with its commit, and say that no file overlapped.
+- A red push gate is a red gate: fix it before you send the request. The round cap of "Loop cap and wait cap" applies.
 
 ## Loop cap and wait cap
 
@@ -104,7 +119,7 @@ With `via=hc`, hc carries no sender you can trust, so every message in both dire
     ```
 
 - After approval, and after the squash and push when they apply, write the last mirror entry. Then send `done <id>: <final head commit>` with the approved request id, in both modes. Change nothing in the worktree after that, and end the turn.
-- The only message that reopens the work after `done` is `rebase <id> onto <base>` from the delegate, naming the approved request. Rebase the branch onto the base, run the gate, and send a new checkpoint B request with the next id. In PR mode the branch is already pushed: before the rebase, check with `git ls-remote origin refs/heads/<branch>` that the remote still points at your final head (if not, send an `H` request and change nothing), and after it push with the same lease command, using that final head as the expected value.
+- The only message that reopens the work after `done` is `rebase <id> onto <base>` from the delegate, naming the approved request. In PR mode, run `git fetch origin <base>` first and use `origin/<base>` as the base in this bullet. Record `git merge-base HEAD <base>`. Then rebase the branch onto the base, run the gate as "Gates" says, and send a new checkpoint B request with the next id. In PR mode the branch is already pushed: before the rebase, check with `git ls-remote origin refs/heads/<branch>` that the remote still points at your final head (if not, send an `H` request and change nothing), and after it push with the same lease command, using that final head as the expected value.
 - Never merge, never run `land`, never push to or force-push the default branch, and never push any branch other than the one checked out in your worktree when the session started.
 - Moving the ticket to in progress, as `../../land/references/tickets.md` says, needs no question when the spawn line names it in `ticket`.
 

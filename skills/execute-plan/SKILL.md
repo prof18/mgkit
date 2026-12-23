@@ -64,6 +64,7 @@ Run once, when the plan is finished: every step done in single-run mode, every t
 2. Its fixes follow its commit policy: the reviewed work is committed, so it commits its fix batches, staging explicit paths and never `plan/`.
 3. In loop mode, add a `## Log` line in `TODO.md`: `<date> final review: <passes> passes, <fixed> fixed, stopped because <reason>`. When resuming a finished plan, a log line like that means the final review already ran; do not run it again unless the user asks.
 4. A caller such as `build` uses this final review as its own; it does not run another one.
+5. In delegated mode, `../build/references/delegated.md` (section "Checkpoints") says which review runs here in place of items 1 and 2.
 
 ## 6. Harness notes
 
