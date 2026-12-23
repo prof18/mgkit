@@ -193,7 +193,7 @@ For each pass after the first:
 - Reuse the session ledger as the skip list; tell reviewers to look first at code the previous pass changed and at areas not already covered.
 - Follow the same Agent Budget. A new pass starts its own panel at round 1, with the ledger as the skip list.
 
-**Single pass.** Run one pass and stop when the user asks for it ("single pass", "one pass", "just once"), or when another skill calls this one for a per-commit review and says single pass.
+**Single pass.** Run one pass and stop when the user asks for it ("single pass", "one pass", "just once"), or when another skill calls this one and says single pass.
 
 If the user asks for a "deep" or parallel review (e.g. two models on the same baseline), merge all reviewer output before verification.
 

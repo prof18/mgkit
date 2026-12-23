@@ -1,6 +1,6 @@
 ---
 name: execute-plan
-description: "Implement an existing plan written by plan or plan-max. A single HTML plan file is executed in one run; a plan folder is worked through TODO.md task by task until done, under a long-running goal when the harness has one. Enforces test-first changes, a green gate, a single review-and-fix pass before each commit and a repeating review-and-fix on the whole change at the end, explicit staging, and never pushing. Use whenever the user says execute the plan, implement the plan, continue the plan or run the plan, with or without a path: the skill finds plans under plan/ itself and reports when there is none."
+description: "Implement an existing plan written by plan or plan-max. A single HTML plan file is executed in one run; a plan folder is worked through TODO.md task by task until done, under a long-running goal when the harness has one. Enforces test-first changes, a green gate, a repeating review-and-fix on the whole change at the end, explicit staging, and never pushing. Use whenever the user says execute the plan, implement the plan, continue the plan or run the plan, with or without a path: the skill finds plans under plan/ itself and reports when there is none."
 ---
 
 # Execute Plan
@@ -21,7 +21,7 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 3. Code samples in HTML plans are escaped. Decode `&lt;`, `&gt;` and `&amp;` when transcribing.
 4. Test first for every behaviour change: write one failing test, run it and watch it fail, implement, run it and watch it pass. Read `references/testing.md` (relative to this skill's directory) before writing or changing a test, and follow it.
 5. Run the plan's gate command before every commit. Never commit on a red gate. Never weaken, skip or delete tests to get green.
-6. Review before committing: read `../review-and-fix/SKILL.md` (relative to this skill's directory; if that path cannot be resolved, find `skills/review-and-fix/SKILL.md` in the mgkit installation) and follow it on the staged change as a single pass. Do this before every commit, including intermediate commits. The repeating review runs once, on the whole change, in the final review (section 5).
+6. Review once, at the end. No review runs before a commit: the gate of rule 5 is the check before every commit, and the final review (section 5) reviews the whole change.
 7. Stage explicit paths only. Never run `git add -A`, `git add .` or `git commit -a`. Never stage anything under `plan/` or wherever the plan lives. Run `git status --short` before every commit.
 8. Never push, never add remotes, never publish, unless the user explicitly asks in this conversation. In delegated mode the spawn line's `push` field is that request.
 9. Never edit the plan, except `TODO.md` in loop mode.
@@ -34,10 +34,10 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 ## 3. Single-run mode (one HTML file)
 
 1. Execute the steps in order, keeping their tests and acceptance checks. Commit at the chosen boundaries, grouping all steps of a small, cohesive feature into one implementation commit by default.
-2. Before each commit, stage explicit paths, run the gate, and run review-and-fix on the staged change. For one commit, this reviews the full implementation.
+2. Before each commit, stage explicit paths and run the gate.
 3. No goal mode is needed; do not ask for one.
 4. When every step is done, run the final review (section 5).
-5. Finish with: steps done, commits (hash and subject), gate result, review summary including the final review, remaining USER TASKs.
+5. Finish with: steps done, commits (hash and subject), gate result, the final review summary, remaining USER TASKs.
 
 ## 4. Loop mode (plan folder)
 
@@ -47,10 +47,9 @@ Implement a plan exactly as written, with commits sized for feature scope and re
    3. Read its milestone file (the whole file the first time you enter a milestone; afterwards the task's section).
    4. Implement it, test first, and run its acceptance checks. If the chosen commit groups related tasks, repeat for those tasks in order before committing. Leave them unchecked until committed; record implemented but uncommitted task ids in `TODO.md` if interrupted or blocked.
    5. Stage explicit paths and run the gate.
-   6. Run review-and-fix on the staged change.
-   7. Commit the completed group at its meaningful boundary. Do not create an empty commit for a verification-only task; record the verified commit instead.
-   8. Tick only completed tasks `[x]` in `TODO.md` and record their commit hash (a shared hash is valid).
-   9. Repeat.
+   6. Commit the completed group at its meaningful boundary. Do not create an empty commit for a verification-only task; record the verified commit instead.
+   7. Tick only completed tasks `[x]` in `TODO.md` and record their commit hash (a shared hash is valid).
+   8. Repeat.
 2. At a milestone boundary, run the milestone acceptance checks before starting the next milestone. If they fail, fix that first.
 3. **Keep going.** If this session runs under a goal or long-running mode, the goal keeps you working. If it does not, keep looping yourself. Do not stop to ask whether to continue.
 4. When every task that is not a USER TASK is checked, run the final review (section 5) before stopping. Stop only when that final review has run, when every remaining task is blocked or waits on a USER TASK, or when the context or budget is nearly used up.
@@ -59,7 +58,7 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 
 ## 5. Final review
 
-Run once, when the plan is finished: every step done in single-run mode, every task that is not a USER TASK checked in loop mode. Remaining USER TASKs do not hold it back. Skip it only when stopping with other tasks still unchecked (blocked, or out of context or budget); it runs when a later session finishes the plan. The session ledger from the per-commit reviews is its skip list, so its first pass spends its budget on new ground.
+Run once, when the plan is finished: every step done in single-run mode, every task that is not a USER TASK checked in loop mode. Remaining USER TASKs do not hold it back. Skip it only when stopping with other tasks still unchecked (blocked, or out of context or budget); it runs when a later session finishes the plan.
 
 1. Read `../review-and-fix/SKILL.md` and follow it on the whole change from the base commit to `HEAD`, with its default repeating passes (not single pass).
 2. Its fixes follow its commit policy: the reviewed work is committed, so it commits its fix batches, staging explicit paths and never `plan/`.

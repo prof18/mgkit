@@ -10,7 +10,7 @@ mgkit encodes one way of working, and it is opinionated on purpose:
 - **Plans are written for cheaper agents.** A strong model plans; a cheaper one implements without having to make judgement calls.
 - **Plans are HTML; progress is a `TODO.md`.** Easy to read for humans, easy to follow for agents, one source of truth for progress.
 - **Test first.** Behaviour changes start with a failing test.
-- **Review before commit.** Every commit goes through a graded review-and-fix pass.
+- **Review the whole change.** Every change gets a graded review-and-fix once it is complete, not before every commit.
 - **Your repository stays yours.** Skills stage explicit paths only, never commit plans, and never push unless you ask.
 
 ## Pipeline
