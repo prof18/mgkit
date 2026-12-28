@@ -6,6 +6,7 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ### Added
 
+- `MGKIT_PANEL_CODE_ROUND1_ONLY` in `panel.conf` names review seats that take part in round 1 of a code review only, for a seat whose quota is short; `panel.sh seats` marks them. Plan reviews keep every round.
 - `orchestrate` starts a ticket with `quick` when it passes quick's fit check, and runs a `quick` worker beside others when its ticket names files that overlap no approved plan.
 - `orchestrate` takes an optional capacity command, environment assignments, extra agent arguments and a worker model from the project's instructions and uses them on every worker start and resume.
 - Over hc, `orchestrate` starts a fresh session for the build after it approved the plan; the worker resumes from its mirror. Instructions can turn this off.

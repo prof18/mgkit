@@ -12,6 +12,7 @@ A panel puts other agent CLIs next to you on the same review. You are the **driv
   | Key | Meaning | Default |
   |---|---|---|
   | `MGKIT_PANEL_SEATS` | Space-separated seats to consider | `claude codex pi` |
+  | `MGKIT_PANEL_CODE_ROUND1_ONLY` | Space-separated seats that review code in round 1 only, e.g. `codex` to save its quota; plan reviews are not affected | none: every seat takes part in every round |
   | `MGKIT_PANEL_CLAUDE_MODEL` | `--model` for the claude seat | CLI default |
   | `MGKIT_PANEL_CODEX_MODEL` | `-m` for the codex seat | CLI default |
   | `MGKIT_PANEL_CODEX_EFFORT` | Reasoning effort for the codex seat, passed as `-c model_reasoning_effort=<value>`, e.g. `low` | CLI default |
@@ -20,7 +21,7 @@ A panel puts other agent CLIs next to you on the same review. You are the **driv
   | `MGKIT_PANEL_PI_EXTENSIONS` | Space-separated pi extension paths to load, e.g. one that provides a model's provider; a leading `~/` is allowed | none: every extension stays off |
   | `MGKIT_PANEL_TIMEOUT` | Seconds before a seat is stopped; `0` turns the limit off | `3600`: the slowest real review seen took about 40 minutes, and a stalled model never ends on its own |
 
-- **Availability:** run `bash <script> seats --driver <you>`. Every line reads `seat<TAB>available|skipped<TAB>model or reason`. With at least one `available` seat, the panel runs. With none, say "Panel: no other seat available (<reasons>)" and do the review without a panel, as the calling skill describes.
+- **Availability:** run `bash <script> seats --driver <you>`. Every line reads `seat<TAB>available|skipped<TAB>model or reason`. A seat whose line ends with `code reviews: round 1 only` is named in `MGKIT_PANEL_CODE_ROUND1_ONLY`. With at least one `available` seat, the panel runs. With none, say "Panel: no other seat available (<reasons>)" and do the review without a panel, as the calling skill describes.
 - **Sandbox:** the seats need network access and write their output outside the repository. If your harness sandbox blocks that, ask the user to let you run the script outside the sandbox. If that is refused, continue without a panel and say so.
 
 ## 2. Rounds
@@ -40,10 +41,10 @@ All panel files for one review live in the session scratch or temp directory, ne
 
 **Merge and decide.** Give every finding a panel id (`P1`, `P2`, …), used as its ledger id too, and a source (`driver`, `claude`, `codex`, `pi`, or `user`). Dedupe by root cause; a finding raised by two or more seats keeps every source. Then verify, grade, fix and record outcomes exactly as the calling skill says. Your decision on each finding is its **disposition**: `fixed` (what changed), `rejected` (one-line reason), `follow-up`, `escalate`, or `discarded`.
 
-**Round n (2 and later, moderated).** Round 2 always runs, unless round 1 produced no finding from anyone.
+**Round n (2 and later, moderated).** Round 2 always runs, unless round 1 produced no finding from anyone or no seat is left for it.
 1. Take this round's snapshot after your fixes, and write the changes since the previous snapshot to `round-<n>/changes.diff`.
 2. Write the round-n prompt (section 3): every finding with its sources and disposition, and the absolute path of `changes.diff`.
-3. Run the script again with `--out-dir <round-n>`, prefixed with `MGKIT_PANEL_SEATS='<seats>'` listing the seats that take part: every seat whose latest run returned a review, plus every seat that failed exactly once so far (its one retry). A seat that failed twice takes no further part.
+3. Run the script again with `--out-dir <round-n>`, prefixed with `MGKIT_PANEL_SEATS='<seats>'` listing the seats that take part: every seat whose latest run returned a review, plus every seat that failed exactly once so far (its one retry). A seat that failed twice takes no further part. In a code review, leave out every seat marked `code reviews: round 1 only`; when that leaves no seat, the review stops there with "no seat left", and you keep your dispositions.
 4. Each seat answers every finding with `AGREE` or `OBJECT: <reason>`, and may add new findings, but only critical or high ones in code or text that changed since the previous round.
 5. For an objection, re-check the finding with the seat's reason. Change your disposition when the reason holds; otherwise keep it and write one line on why. Verify, grade and fix new findings like round-1 findings.
 

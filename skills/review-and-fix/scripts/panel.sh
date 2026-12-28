@@ -10,7 +10,7 @@ set -euo pipefail
 # A seat still running after this many seconds is stopped. The slowest real review seen took about 40 minutes;
 # a stalled model never ends on its own.
 DEFAULT_TIMEOUT=3600
-KNOWN_KEYS="MGKIT_PANEL_SEATS MGKIT_PANEL_CLAUDE_MODEL MGKIT_PANEL_CODEX_MODEL MGKIT_PANEL_CODEX_EFFORT MGKIT_PANEL_PI_MODEL MGKIT_PANEL_PI_FALLBACK_MODEL MGKIT_PANEL_PI_EXTENSIONS MGKIT_PANEL_TIMEOUT"
+KNOWN_KEYS="MGKIT_PANEL_SEATS MGKIT_PANEL_CODE_ROUND1_ONLY MGKIT_PANEL_CLAUDE_MODEL MGKIT_PANEL_CODEX_MODEL MGKIT_PANEL_CODEX_EFFORT MGKIT_PANEL_PI_MODEL MGKIT_PANEL_PI_FALLBACK_MODEL MGKIT_PANEL_PI_EXTENSIONS MGKIT_PANEL_TIMEOUT"
 
 usage() {
   echo "usage: panel.sh seats --driver NAME | panel.sh run --driver NAME --prompt-file FILE --out-dir DIR [--repo DIR]" >&2
@@ -40,6 +40,7 @@ seat_model() {
   esac
   v="${v:-default}"
   if [ "$1" = codex ] && [ -n "${MGKIT_PANEL_CODEX_EFFORT:-}" ]; then v="$v, effort: $MGKIT_PANEL_CODEX_EFFORT"; fi
+  case " ${MGKIT_PANEL_CODE_ROUND1_ONLY:-} " in *" $1 "*) v="$v, code reviews: round 1 only" ;; esac
   printf '%s\n' "$v"
 }
 
