@@ -4,6 +4,8 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+## [0.0.21] - 2026-12-28
+
 ### Added
 
 - `MGKIT_PANEL_CODE_ROUND1_ONLY` in `panel.conf` names review seats that take part in round 1 of a code review only, for a seat whose quota is short; `panel.sh seats` marks them. Plan reviews keep every round.
