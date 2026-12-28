@@ -19,13 +19,13 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 1. Read the plan's own instructions first: the whole file in single-run mode; `INDEX.html` and `00-conventions.html` in full in loop mode. Where the plan is stricter than these rules, the plan wins.
 2. Read the repository's instruction files (AGENTS.md, CLAUDE.md, contributing docs).
 3. Code samples in HTML plans are escaped. Decode `&lt;`, `&gt;` and `&amp;` when transcribing.
-4. Test first for every behaviour change: write one failing test, run it and watch it fail, implement, run it and watch it pass. Read `references/testing.md` (relative to this skill's directory) before writing or changing a test, and follow it.
-5. Run the plan's gate command before every commit. Never commit on a red gate. Never weaken, skip or delete tests to get green.
+4. Test first for every behaviour change: write one failing test, run it and watch it fail, implement, run it and watch it pass. Read `references/testing.md` (relative to this skill's directory) before writing or changing a test, and follow it. When the change fixes a bug, also read `references/shift-left.md` (same directory) before the gate runs and decide whether a guard is owed; add the guard in the same commit, or report `no guard: <reason>`.
+5. Run the plan's gate command before every commit. Never commit on a red gate. Never weaken, skip or delete tests to get green. Never add a lint suppression, a baseline entry, an allowlist line or a raised limit to get green either, unless a comment on it states an external fact (`references/shift-left.md`, relative to this skill's directory, rule 4).
 6. Review once, at the end. No review runs before a commit: the gate of rule 5 is the check before every commit, and the final review (section 5) reviews the whole change.
 7. Stage explicit paths only. Never run `git add -A`, `git add .` or `git commit -a`. Never stage anything under `plan/` or wherever the plan lives. Run `git status --short` before every commit.
 8. Never push, never add remotes, never publish, unless the user explicitly asks in this conversation. In delegated mode the spawn line's `push` field is that request.
 9. Never edit the plan, except `TODO.md` in loop mode.
-10. When reality contradicts the plan (an API differs, a file is missing, a decision cannot be implemented), do not improvise. In loop mode, write `BLOCKED: <reason and evidence>` indented under the task and continue with tasks that don't depend on it. In single-run mode, stop and report.
+10. When reality contradicts the plan (an API differs, a file is missing, a decision cannot be implemented), do not improvise. In loop mode, write `BLOCKED: <reason and evidence>` indented under the task and continue with tasks that don't depend on it. In single-run mode, stop and report. Every stop report lists the suppression candidates the change added so far (section 3, item 5); the script reads commits only, so when work is uncommitted, also list the same kinds from the uncommitted lines and untracked files you wrote for this change, never from `plan/` or from edits you did not make.
 11. Never perform or self-certify a USER TASK. In delegated mode, send a USER TASK to the delegate as `../build/references/delegated.md` says; nobody but the human performs it.
 12. Prefer one implementation commit for a small, cohesive feature. Split only at meaningful, independently understandable boundaries that improve reviewability, readability, rollback safety, or separate distinct concerns. Larger work should use small, coherent commits where those boundaries provide value. Multiple steps or tasks alone do not justify multiple commits. Follow explicit commit groupings in the plan; otherwise state the grouping before implementation.
 13. Follow the repository's commit message convention; without one, use `<area>: <imperative summary>`.
@@ -37,7 +37,7 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 2. Before each commit, stage explicit paths and run the gate.
 3. No goal mode is needed; do not ask for one.
 4. When every step is done, run the final review (section 5).
-5. Finish with: steps done, commits (hash and subject), gate result, the final review summary, remaining USER TASKs.
+5. Finish with: steps done, commits (hash and subject), gate result, the final review summary, the suppression candidates the change added (the output of `bash scripts/list-suppressions.sh <base>`: resolve the absolute path of the script from this skill's directory (if you cannot, search for `skills/execute-plan/scripts/list-suppressions.sh` inside the mgkit installation) and run it from the repository root; if it exits with status 2, report its message as a failed scan and never as `none`; the script lists added marker lines and baseline lines only, so also name any rule the change added inside an existing suppression, any allowlist line and any raised limit), remaining USER TASKs.
 
 ## 4. Loop mode (plan folder)
 
@@ -53,7 +53,7 @@ Implement a plan exactly as written, with commits sized for feature scope and re
 2. At a milestone boundary, run the milestone acceptance checks before starting the next milestone. If they fail, fix that first.
 3. **Keep going.** If this session runs under a goal or long-running mode, the goal keeps you working. If it does not, keep looping yourself. Do not stop to ask whether to continue.
 4. When every task that is not a USER TASK is checked, run the final review (section 5) before stopping. Stop only when that final review has run, when every remaining task is blocked or waits on a USER TASK, or when the context or budget is nearly used up.
-5. Before stopping for any reason, add one line under `## Log` in `TODO.md` (date, tasks done, blockers). Then report: progress (done out of total tasks), commits, blockers, pending USER TASKs, and the exact line to continue.
+5. Before stopping for any reason, add one line under `## Log` in `TODO.md` (date, tasks done, blockers). Then report: progress (done out of total tasks), commits, blockers, pending USER TASKs, the suppression candidates the change added (the output of `bash scripts/list-suppressions.sh <base>`, run as section 3 item 5 says, plus the working-tree ones as rule 10 of section 2 says), and the exact line to continue.
 6. When resuming, `TODO.md` is the only record of progress; trust it over memory of the conversation. Inspect any recorded uncommitted work before continuing; do not assume an unchecked task has no changes. Check that the last ticked task's commit exists (`git log --oneline`); if it doesn't, untick it and add a note.
 
 ## 5. Final review
@@ -65,7 +65,7 @@ Run once, when the plan is finished: every step done in single-run mode, every t
 3. In loop mode, add a `## Log` line in `TODO.md`: `<date> final review: <passes> passes, <fixed> fixed, stopped because <reason>`. When resuming a finished plan, a log line like that means the final review already ran; do not run it again unless the user asks.
 4. A caller such as `build` uses this final review as its own; it does not run another one.
 5. In delegated mode, `../build/references/delegated.md` (section "Checkpoints") says which review runs here in place of items 1 and 2.
-6. A change the user asks for after the final review is not reviewed yet. Commit it on a green gate, then run review-and-fix as a single pass on `<last reviewed head>..HEAD` before you report again. In delegated mode the delegate reviews it.
+6. A change the user asks for after the final review is not reviewed yet, and it is a catch that the gate and the review let through. Before you fix it, read `references/shift-left.md` (relative to this skill's directory) and decide whether a guard is owed. When one is owed, add the fix and the guard together and show the guard failing without the fix; when no rung fits, or rule 6 of that file defers the guard, report `no guard: <reason>`. Say in the report what could have caught the mistake before the user did. Commit on a green gate, then run review-and-fix as a single pass on `<last reviewed head>..HEAD` before you report again. In delegated mode the delegate reviews it.
 
 ## 6. Harness notes
 

@@ -153,7 +153,7 @@ if [ -d "$ROOT/skills" ]; then
     while IFS= read -r ref; do
       [ -n "$ref" ] || continue
       if [ ! -e "$dir/$ref" ]; then fail C12 "broken skill reference $ref in $name"; c12=1; fi
-    done < <(grep -oE '\.\./[a-z0-9-]+/[A-Za-z0-9_./-]+\.(md|html)' "$skill" | sort -u)
+    done < <(grep -oE '\.\./[a-z0-9-]+/[A-Za-z0-9_./-]+\.(md|html|sh)' "$skill" | sort -u)
   done
 fi
 [ "$c12" -eq 0 ] && ok C12

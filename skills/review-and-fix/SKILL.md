@@ -41,7 +41,7 @@ Keep one ledger per review target for the current session, in the agent's sessio
 One line per merged finding:
 
 ```
-F1  fixed      SyncRepo.kt:120   correctness/high   race when two refreshes overlap   (commit abc123)
+F1  fixed      SyncRepo.kt:120   correctness/high   race when two refreshes overlap   (commit abc123; guard: test SyncRepoTest)
 F2  rejected   FeedParser.kt:88  correctness/-      "null crash": value validated upstream in FeedLoader
 F3  follow-up  SettingsScreen    accessibility/low  missing content description on refresh icon
 F4  discarded  Utils.kt:40       performance/-      low confidence: pattern match, no hot path shown
@@ -49,6 +49,8 @@ F5  escalate   Db schema         correctness/high   needs migration decision fro
 ```
 
 Statuses: `fixed`, `rejected` (verified false), `discarded` (low confidence or below threshold), `follow-up` (real but not fixed), `escalate` (needs a user decision), and `accepted` (passed the gate, but not fixed in this run: review-only mode, or a fix that could not run).
+
+A `fixed` line names its guard when one was owed (step 5): `guard: <rung> <file or rule>`, or `guard: none (<reason>)`.
 
 From the second pass on, and whenever the user asks for another run in the same session, pass the ledger to reviewers as the skip list. A finding matching a `rejected` or `discarded` entry is dropped without re-verification unless the code changed. A finding matching a `fixed` entry is a regression and gets priority.
 
@@ -68,9 +70,11 @@ Every finding carries three grades. Reviewers propose them; the main agent sets 
 - **low:** minor polish, unlikely edge case, cleanup.
 - For `spec`: a missing acceptance criterion is high; a change outside the ticket is medium.
 
-**Category:** correctness, concurrency, performance, security, accessibility, build/release, tests, spec (the change against its ticket).
+**Category:** correctness, concurrency, performance, security, accessibility, build/release, tests, spec (the change against its ticket), unenforced-rule (the change breaks a rule the repository's instruction files state).
 
 For `tests`, judge new and changed tests against `../execute-plan/references/testing.md` (relative to this skill's directory). A test defect is one of these: it cannot fail (it passes with the behaviour broken, or its expected value repeats the code or the fake), it is coupled to the implementation (mocks code the project owns, asserts call shape where an outcome exists), it repeats a proof another test already gives, or it is scaffolding left behind (placeholder, spike or milestone test, tests of dead code). A test that cannot fail is medium; the others are low unless they hide a real gap.
+
+For `unenforced-rule`, the finding quotes the rule with its file and line, and its severity is at least medium. Confidence, the Gate, the Scope Governor and the modes apply as for every finding. When such a finding is fixed, it always owes a guard (step 5): the prose already failed once.
 
 **Verdict** (main agent only): `CONFIRMED` (traced and real), `PLAUSIBLE` (likely but not fully proven), `REJECTED` (false, stale, or already handled).
 
@@ -166,11 +170,13 @@ On release, beta, hotfix, signing, notarization, packaging, or store-submission 
 
 5. **Fix.**
    - If nothing passed the gate, skip to step 7.
+   - First decide, for each finding to fix, whether a guard is owed: read `../execute-plan/references/shift-left.md` (relative to this skill's directory) and follow it. A sibling found in step 4, a `fixed` ledger entry of the same kind, the category `unenforced-rule`, or a finding the user or a delegate sent (fix-posted mode) means one is owed. Mark those findings `guard` before any fix starts, and write the guard into the ledger once it exists. A fix you make directly follows the same rule: add the guard and see it fail yourself, or record `no guard: <reason>` where no rung fits or rule 6 of that file defers it. Give the worker the files the guard needs (the gate script or config, and the instruction file whose line the guard replaces), or keep those edits for yourself.
    - Send accepted findings to one fix worker (two only for disjoint modules) with the Worker Prompt. Do trivial fixes directly.
    - Workers add or update tests in the nearest existing test style.
 
 6. **Review the fix diff and verify.**
    - The main agent reads the full worker diff: correct root cause, no incomplete fix, no unrelated edits. Look harder at fixes touching many files, concurrency, migrations, or storage.
+   - In that diff, check that every finding marked `guard` has its guard and a red run, or a `no guard: <reason>` line where no rung fits or where rule 6 of `shift-left.md` defers the guard, and look for new debt: an added lint suppression, baseline entry, allowlist line or raised limit. Each one needs the external fact that rule 4 of `shift-left.md` asks for; otherwise remove it and fix the finding, before the gate runs.
    - Run focused tests, then the repo's required gate. If the gate needs an unavailable device/credential, run as far as possible and record the exact prerequisite.
    - Commit per the frozen commit policy, staging only intended files. Record the commit in the ledger.
 
@@ -211,9 +217,10 @@ Review pass for <repo path>. Focus only on <scope>. Read AGENTS.md / CLAUDE.md a
 Skip these already-handled findings: <ledger skip list>.
 Report only concrete bugs, performance, security, accessibility, or build/release issues. Do not report style, naming, or speculative hardening.
 If a ticket is given (<ticket path or "none">), also check that the change meets its goal and every acceptance criterion and does nothing outside them; report gaps as category spec.
+If the change breaks a rule written in AGENTS.md, CLAUDE.md or the project rules, report it as category unenforced-rule and quote the rule with its file:line, even when it looks like style.
 For each finding return:
 - location: file:line
-- category: correctness | concurrency | performance | security | accessibility | build/release | tests | spec
+- category: correctness | concurrency | performance | security | accessibility | build/release | tests | spec | unenforced-rule
 - severity: critical | high | medium | low
 - confidence: high (full path traced or repro) | medium (traced, depends on stated runtime assumption) | low (pattern match / speculation)
 - evidence: the traced code path or repro, in a few lines
@@ -227,7 +234,8 @@ If you cannot trace a path for a suspicion, either mark it low confidence or lea
 Implement these accepted fixes in <repo path>: <findings with file:line, evidence, and intended fix>.
 You own only <files/modules>. You are not alone in the codebase; do not revert others' edits or touch unrelated code.
 Fix the root cause, add focused tests in the nearest existing style, run the focused tests.
-Report changed files, tests added, and commands run with results.
+For each finding marked guard, read <absolute path of shift-left.md> and add the guard it asks for; run the guard without your fix and quote the red output. When no rung of its ladder fits, or its rule 6 defers the guard, add none and report `no guard: <reason>`. Follow its rule 4: no lint suppression, baseline entry, allowlist line or raised limit to get green, unless a comment on it states an external fact.
+Report changed files, tests added, guards added with their red run, and commands run with results.
 ```
 
 ## Final Report
@@ -238,6 +246,9 @@ One report for the whole run, after the last pass. Keep it concise:
 - Agents used (reviewers, verifier if any, workers), and the panel lines from section 5 of `references/panel.md` when a panel ran.
 - Findings funnel: reported -> merged -> fixed / follow-up / escalate / rejected / discarded (counts).
 - Fixed findings, one line each, with commit or "left uncommitted".
+- Guards added, one line each (rung, file, rule, red run), and guards owed but not added, with the reason.
+- Prose lines now covered: instruction-file lines deleted or shortened because a guard holds them.
+- Suppression candidates in the fix commits: record `git rev-parse HEAD` before the first fix starts, and report the output of `bash ../execute-plan/scripts/list-suppressions.sh <that hash>` (resolve the absolute path of the script from this skill's directory (if you cannot, search for `skills/execute-plan/scripts/list-suppressions.sh` inside the mgkit installation) and run it from the repository root; if it exits with status 2, report its message as a failed scan and never as `none`), with the external fact for each real suppression. When the run fixed nothing, write "none". Test data and pattern definitions that contain a marker are not suppressions. When the fixes are uncommitted, list them from the fix diff instead.
 - Follow-ups and escalations, one line each.
 - Discarded and rejected findings as a collapsed one-line-each list.
 - Gates run and results; unresolved blockers with exact prerequisite.

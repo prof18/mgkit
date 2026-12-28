@@ -155,9 +155,20 @@ test_valid_relative_skill_path() {
   mkdir -p "$root/skills/sample/references"
   printf 'x\n' > "$root/skills/sample/references/x.md"
   printf '\nRead `../sample/references/x.md`.\n' >> "$root/skills/sample/SKILL.md"
+  mkdir -p "$root/skills/sample/scripts"
+  printf 'x\n' > "$root/skills/sample/scripts/x.sh"
+  printf '\nRun `../sample/scripts/x.sh`.\n' >> "$root/skills/sample/SKILL.md"
   run_capture "$CHECK" "$root"
   assert_status 0
   assert_contains "ok   C12"
+}
+
+test_broken_relative_script_path() {
+  local root; root="$(new_fixture)"
+  printf '\nRun `../sample/scripts/missing.sh`.\n' >> "$root/skills/sample/SKILL.md"
+  run_capture "$CHECK" "$root"
+  assert_status 1
+  assert_contains "FAIL C12"
 }
 
 run_tests

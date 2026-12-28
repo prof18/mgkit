@@ -4,6 +4,13 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+### Added
+
+- `execute-plan` has a `shift-left.md` reference: after a fix whose kind can come back, add the highest check that holds the rule (type, lint, architecture test, test, prose last) and see it fail first.
+- `review-and-fix` adds a guard for recurring findings, knows the finding category `unenforced-rule`, and reports guards added, prose lines now covered and suppressions added.
+- A change the user or a delegate asks for after the review is treated as a catch the gate missed: `quick`, `execute-plan` and delegated mode add the guard that would have caught it.
+- `execute-plan` forbids a new lint suppression, baseline entry, allowlist line or raised limit as a way to get green, and `list-suppressions.sh` lists the suppression candidates a change adds; the checkpoints of `quick`, `build` and delegated mode report them.
+
 ## [0.0.21] - 2026-12-28
 
 ### Added

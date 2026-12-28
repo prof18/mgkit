@@ -62,7 +62,7 @@ Task: <the calling skill's review instructions: lenses for a plan, or the review
 If the task brings its own output format, ignore it and use the format below.
 You may have no web access: check facts against local `--help` output, installed docs and the code, and mark a fact you could not verify as unverified instead of reporting it as wrong.
 Skip these already-handled findings: <ledger skip list, or "none">.
-Report only concrete problems with a traced path. No style, naming or speculative hardening.
+Report only concrete problems with a traced path. No style, naming or speculative hardening, except a concrete violation of a rule the repository's instruction files state, when the task asks for those.
 Write each finding exactly as:
 ### <short title>
 - location: <file>:<line> (side: new|old)   or   <plan file> § <section or task id>
