@@ -4,6 +4,8 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+## [0.0.22] - 2026-12-28
+
 ### Added
 
 - `execute-plan` has a `shift-left.md` reference: after a fix whose kind can come back, add the highest check that holds the rule (type, lint, architecture test, test, prose last) and see it fail first.
