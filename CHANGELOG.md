@@ -4,6 +4,10 @@ All notable changes to mgkit. Versions stay 0.0.x until the toolkit is declared 
 
 ## [Unreleased]
 
+### Added
+
+- `orchestrate` runs on Pi inside an hc terminal and starts its workers on Pi. The roster records each worker's agent, and each worker's terminal carries its session id as a label.
+
 ## [0.0.22] - 2026-12-28
 
 ### Added

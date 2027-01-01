@@ -227,6 +227,17 @@ Pulls the Git package in `~/.pi/agent/git/github.com/prof18/mgkit`; plain `pi up
 
 None built in (Pi README: sub-agents and plan modes are left to extensions). `execute-plan` loops through `TODO.md` by itself.
 
+### hc terminals
+
+Verified on 2026-12-31 with hc 0.1.23, Pi 1.12.0 and the model `openai-codex/gpt-6-luna`, using two throwaway sessions. `orchestrate` uses these facts for its hc transport.
+
+- A Pi session started a second Pi session with `hc run --bg --outlive-parent`.
+- `hc send` to an idle Pi session delivered the message once, and the message started a turn. The text arrived inside hc's wrapper: `<hc from="<address> <name>">…</hc>`.
+- `hc send` to a working Pi session exited 0 and delivered the message once. Pi put it into the running turn after the current command. The session answered the message and left out the reply it still owed for its first task.
+- `hc keys <address> ctrl+c ctrl+c` ended Pi, and `hc kill` and `hc rm` then removed the terminal. `pi --session-id <same id> "<prompt>"` in the same folder continued the session with its earlier turns, in the same session file.
+- `hc ls --json` lists a terminal under `terminals` with the `agent` value `pi` or `claude-code`.
+- `pi --help` says that `--session-id` uses the current directory's session with that id and creates it otherwise, and that `--approve` trusts project-local files for the run.
+
 ### Isolated check used by mgkit maintainers
 
 In `$(mktemp -d)`: `pi install -l <root>` writes only `./.pi/settings.json`; `pi list -a` (the `-a` trusts project-local settings) prints the package under "Project packages". Plain `pi list` without `-a` prints "No packages installed." for project-local installs. The global `~/.pi/agent/settings.json` is not touched.
