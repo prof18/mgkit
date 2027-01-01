@@ -30,6 +30,8 @@ hc run --bg --outlive-parent --name "<terminal name>" \
 
 `env <environment assignments>` (each one `NAME=value`), `--model <worker model>` and `<extra agent arguments>` are the launch additions from the project's instructions (`../SKILL.md` section 3). Leave out each one the instructions do not name; with no assignment, leave out the word `env` too. Keep them at the places the command shows: an argument that takes several values swallows a prompt placed right after it, so `--session-id` or `--resume` must stay between the additions and the prompt. Pass each extra agent argument as its own word, exactly as the instructions write it. Never quote several of them together.
 
+A Pi worker can show a trust question for the project's own files (`.pi/`, `.agents/skills`) at every start and resume, before it reads its prompt. Only `--approve` among the instructions' extra agent arguments answers it in advance. Without that argument, when hc shows a new worker blocked there, tell the user; never answer the question or add the argument yourself.
+
 The terminal name is `<project>-<ticket>-worker` lowercased, every character other than a-z, 0-9, - and _ replaced by -. hc names must be unique among live terminals, so when the name is longer than 32 characters, shorten the `<project>` part, never the ticket or `-worker`. When the ticket part with its separator and `-worker` leaves no room for the project (a link or a path), use the first 8 characters of `printf '%s' '<ticket>' | shasum` as the ticket part. Record the `address` it prints, the session id and the key in the roster.
 
 ### Talk to a worker
@@ -50,7 +52,7 @@ The terminal name is `<project>-<ticket>-worker` lowercased, every character oth
 
 1. Stop the worker: `hc keys <address> ctrl+c ctrl+c`, then `hc kill <address>` and `hc rm <address>`.
 2. Write a new prompt file: the worker's spawn line with `delegate=` set to this terminal's current address and nothing else changed, then the request `build <plan path>`.
-3. Make a new session id and run the start command with it, with the same terminal name, worktree, labels and launch additions. Keep the worker's key. The folder is already trusted, so no trust question shows.
+3. Make a new session id and run the start command with it, with the same terminal name, worktree, agent and launch additions, and the same labels except `mgkit.session`, which gets the new id. Keep the worker's key. The folder is already trusted, so Claude Code shows no trust question.
 4. In the roster, record the new address and session id, and keep the old session id as the planning session, so a person can resume the planning conversation with it.
 
 This is not used on the session transport: reusing a session name there is not verified.

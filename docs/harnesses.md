@@ -236,7 +236,9 @@ Verified on 2026-12-31 with hc 0.1.23, Pi 1.12.0 and the model `openai-codex/gpt
 - `hc send` to a working Pi session exited 0 and delivered the message once. Pi put it into the running turn after the current command. The session answered the message and left out the reply it still owed for its first task.
 - `hc keys <address> ctrl+c ctrl+c` ended Pi, and `hc kill` and `hc rm` then removed the terminal. `pi --session-id <same id> "<prompt>"` in the same folder continued the session with its earlier turns, in the same session file.
 - `hc ls --json` lists a terminal under `terminals` with the `agent` value `pi` or `claude-code`.
-- `pi --help` says that `--session-id` uses the current directory's session with that id and creates it otherwise, and that `--approve` trusts project-local files for the run.
+- `pi --help` says that `--session-id` uses the current directory's session with that id and creates it otherwise, and that `--approve` trusts project-local files for the run. Without it, Pi asks before it loads them.
+- `hc send` to a Pi session adds the message to unsent text in its input box and sends both together.
+- With `gpt-6.2-sol` for the orchestrator and the worker, a local `quick` ticket went from start to landing with every message keyed. With `gpt-6-luna` it landed too, but the worker sent its checkpoint request without the key and the orchestrator accepted it: use at least the normal model.
 
 ### Isolated check used by mgkit maintainers
 
